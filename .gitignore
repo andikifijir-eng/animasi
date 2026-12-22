@@ -1,0 +1,10 @@
+__pycache__/
+node_modules/
+bundel/
+uji/
+**/sfx_library/
+**/public/
+*.mp3
+*.wav
+*.mp4
+.env

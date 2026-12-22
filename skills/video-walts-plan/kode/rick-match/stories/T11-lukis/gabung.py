@@ -1,0 +1,36 @@
+"""T11 sound: voice + music + one sound per visible action -> suara.wav, and the word captions -> teks.json (T10's mixer, own list). python3 gabung.py"""
+import sys, os, json, importlib.util, numpy as np
+H = os.path.dirname(os.path.abspath(__file__)); W3 = (os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../..").replace("\\", "/") + "/proj/T11-lukis/"); sys.argv = ["g", "-", "-"]
+s = importlib.util.spec_from_file_location("g10", H + "/../T10-fine-print/gabung.py"); G = importlib.util.module_from_spec(s); s.loader.exec_module(G)
+G.HERE, G.END, G.T = H, 2106, 70.2; G.N = int(G.T * G.SR); SR = G.SR; old = G.foley
+def foley(k, d):
+    g = np.random.default_rng(len(k) + int(d * 100)); n = int(d * SR); z = np.arange(n) / SR; S = lambda f: np.sin(2 * np.pi * f * z); low = lambda m: np.convolve(g.standard_normal(n + m - 1), np.ones(m) / m, "valid")
+    if k == "bel": x = np.zeros(n); [x.__iadd__(np.where(z >= a, np.exp(-np.maximum(z - a, 0) / .22) * (np.sin(2 * np.pi * 2350 * (z - a)) + .6 * np.sin(2 * np.pi * 3920 * (z - a)) + .3 * np.sin(2 * np.pi * 6100 * (z - a))), 0)) for a in (0, .13)]; return x      # bicycle bell
+    if k == "telepon": q = (1 + np.sign(np.sin(2 * np.pi * 22 * z))) / 2; q = np.convolve(q, np.ones(300) / 300, "same"); return (S(1150) + .8 * S(1480) + .35 * S(2650)) * (.35 + q) * np.minimum(1, (d - z) / .15)
+    if k == "ruji": return S(2900 + 500 * (n % 3)) * np.exp(-z / .10) + .5 * S(5400) * np.exp(-z / .05)
+    if k == "pecah": x = low(3) * np.exp(-z / .12) * 2; r = np.random.default_rng(4); [x.__iadd__(np.where(z >= a, r.uniform(.3, 1) * np.exp(-np.maximum(z - a, 0) / r.uniform(.02, .08)) * np.sin(2 * np.pi * r.uniform(2500, 8500) * (z - a)), 0)) for a in np.sort(r.uniform(0, d * .7, 60))]; return x
+    if k == "kayu": return low(6) * 1.6 * np.exp(-z / .10) + S(180) * np.exp(-z / .05) + sum(np.where(z >= a, np.exp(-np.maximum(z - a, 0) / .012), 0) * g.standard_normal(n) for a in (.05, .09, .16, .22))
+    if k == "lakban": return np.diff(g.standard_normal(n + 1)) * (.35 + .65 * (np.sin(2 * np.pi * 85 * z) > 0)) * np.minimum(1, z / .05) * np.minimum(1, (d - z) / .03)
+    if k == "gelembung": x = np.zeros(n); [x.__iadd__(np.where(z >= a, np.exp(-np.maximum(z - a, 0) / .006) * np.sin(2 * np.pi * g.uniform(700, 1500) * (z - a)), 0)) for a in np.sort(g.uniform(0, d - .05, 9))]; return x
+    if k == "wus": return low(24) * np.sin(np.pi * z / d) ** 2
+    if k == "putar": return low(8) * .5 * np.sin(np.pi * np.minimum(1, z / d)) + .6 * (np.sin(2 * np.pi * 17 * z) > .93) * g.standard_normal(n)
+    if k == "roda": return (np.sin(2 * np.pi * 24 * z) > .9) * g.standard_normal(n) * np.exp(-z / (d * .6))
+    if k == "tawa": return S(1) * 0 + sum(np.where(z >= a, np.exp(-np.maximum(z - a, 0) / .05), 0) * np.sin(2 * np.pi * 330 * z) for a in (0, .14, .28))
+    if k == "ting": return np.exp(-z / .25) * (S(1320) + .5 * S(1980) + .25 * S(2640))
+    return old(k, d)
+G.foley = foley; lib0 = G.lib; G.lib = lambda k: lib0('690572' if k == '36321' else k)      # a quiet street instead of T10's bar
+G.CUES = [("dus", .42, -5, .2, "gambar TV ditempel", None), ("dus", 1.10, -9, .16, "ditepuk", None), ("dus", 1.60, -9, .16, "ditepuk", None), ("dus", 1.42, -10, .16, "kardus jatuh", None), ("dus", 2.02, -11, .16, "kardus jatuh", None), ("dus", 2.34, -9, .16, "kardus jatuh", None),
+    ("wus", 3.22, -12, .36, "kardus terbuka", None), ("dus", 3.58, -5, .2, "kardus terbuka", None), ("bel", 3.85, -10, .8, "sepeda", None), ("ting", 9.92, -13, .5, "senyum", None), ("wus", 10.18, -11, .4, "kardus terbang", None), ("550295", 10.60, -4, .7, "kardus rusak jatuh", None), ("550295", 11.58, -8, .5, "sepeda jatuh", None),
+    ("roda", 12.3, -13, 1.1, "roda bengkok", None), *[("ruji", 13.30 + .075 * i, -11 - i % 3, .25, "ruji lepas", None) for i in range(7)], ("cap", 14.42, -6, .25, "rangka terlipat", None), ("337816", 14.52, -10, .3, "rangka terlipat", None), ("dus", 15.02, -10, .16, "duduk", None),
+    ("lakban", 15.95, -11, .3, "lakban", None), ("lakban", 16.65, -11, .35, "lakban", None), ("gelembung", 16.2, -10, .5, "plastik gelembung", None), ("gelembung", 17.0, -10, .5, "plastik gelembung", None), ("834347", 18.36, -7, .7, "bungkusan jatuh", None), ("ruji", 18.45, -10, .4, "ruji lepas", None), ("roda", 18.5, -12, .5, "roda menggelinding", None),
+    ("337816", 19.14, -6, .2, "palu", None), ("337816", 19.42, -6, .2, "palu", None), ("337816", 19.70, -5, .25, "palu", None), ("385943", 20.05, -16, 1.8, "forklift", 3.0), ("kayu", 20.58, -2, .8, "peti ditembus", None), ("roda", 20.75, -12, .6, "roda", None), ("wus", 22.5, -15, .4, "membungkuk", None), ("kertas", 23.6, -9, .35, "uang pindah", None),
+    *[q for i, a in enumerate((24.72, 25.02, 25.32, 25.62)) for q in (("wus", a, -12, .35, "lempar", None), ("550295" if i % 2 else "cap", a + .42, -6 - i % 2, .3, "kardus mendarat", None))], ("550295", 27.46, -4, .6, "kardus ambruk", None), ("cap", 28.10, -5, .25, "cap rusak", None),
+    ("telepon", 29.24, -8, .62, "telepon", None), ("telepon", 30.10, -7, .72, "telepon", None), ("761495", 31.22, -9, .6, "koin", None), ("761495", 31.5, -10, .5, "koin", None), ("putar", 31.66, -11, 1.3, "rol tinta", None), ("lakban", 33.12, -15, 1.1, "kardus meluncur", None), ("cap", 34.33, -8, .25, "kardus berhenti", None), ("ting", 36.85, -11, .6, "sopir melihat TV", None),
+    *[("dus", 39.05 + .4 * i, -16, .12, "langkah", None) for i in range(1, 8)], ("wus", 41.1, -14, .35, "bantal", None), ("dus", 41.5, -12, .16, "bantal", None), ("dus", 42.24, -9, .18, "kardus ditaruh", None), ("bel", 43.55, -10, .7, "sepeda", None), ("wus", 44.86, -9, .5, "masuk ke TV", None), ("lakban", 46.72, -13, .5, "meteran", None), ("cap", 48.14, -8, .25, "kardus di depan TV", None),
+    ("wus", 49.42, -10, .5, "sepeda dilempar", None), ("550295", 49.93, -5, .6, "sepeda jatuh", None), ("wus", 52.05, -10, .5, "TV jatuh", None), ("pecah", 52.60, -2, 1.0, "TV pecah", None), ("834347", 52.60, -7, .7, "TV pecah", None), ("wus", 55.5, -12, .35, "gambar TV", None), ("ting", 56.18, -10, .7, "jatuh cinta", None),
+    ("ting", 58.30, -12, .7, "pagi", None), *[("tik2", 58.62 + .164 * i, -11, .10, "angka turun", None) for i in range(7)], ("99636", 59.75, -14, .9, "bersorak", .3), ("431588", 62.96, -5, .4, "foto", None), ("ting", 63.9, -12, .5, "suka", None), *[("dus", a, -6, .18, "TV ditempel", None) for a in (64.62, 65.05, 65.62)],
+    ("kayu", 69.33, -8, .3, "pedal keluar", None), ("putar", 69.40, -11, .75, "pedal berputar", None), ("bel", 69.62, -9, .55, "bel", None)]
+G.CUES = [(a, b, c - 3.5 if c > -8 else c - 1.5, *q) for a, b, c, *q in G.CUES]; G.CUES.sort(key=lambda q: q[1]); G.MUTE = [(9.2, 10.1, -7), (29.1, 31.0, -6), (34.7, 36.7, -9), (39.1, 42.0, -5), (57.7, 58.4, -7), (60.8, 62.4, -8)]
+if __name__ == "__main__":
+    w = [q for q in json.load(open(H + "/audio/vo_words.json", encoding="utf-8"))]; cl = lambda t: t.strip("\"“”").rstrip(",.;:!") if not t.strip("\"“”").endswith("?") else t.strip("\"“”"); C = [dict(a=round(q["s"], 3), b=round(min(q["e"] + .45, w[i + 1]["s"] if i + 1 < len(w) else 70.2), 3), t=cl(q["w"])) for i, q in enumerate(w)]
+    json.dump(C, open(W3 + "src/teks.json", "w", encoding="utf-8")); print(len(C), "words"); G.sound(W3 + "public/suara.wav")
