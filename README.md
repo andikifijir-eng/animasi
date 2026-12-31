@@ -4,7 +4,15 @@ Skill Claude untuk membuat video pendek bergaya **Walt's Plan**: tokoh bergaris 
 
 ![Tiga gambar dari contoh](contoh/contoh.jpg)
 
-## Isi
+## Skill terbaru: video-tinta-3d
+Tokoh 2D bergaris tinta di dunia 3D yang terlihat nyata (`skills/video-tinta-3d`). Pakai yang ini untuk video baru. Isinya panduan dan kode dua video; bahan foto, model 3D, dan suara tidak disertakan, dan kodenya belum dicoba di komputer lain.
+
+Untuk AI lain seperti GPT atau Codex, buka folder repo ini lalu kirim:
+> Buatkan video animasi pendek baru. Baca dulu `skills/video-tinta-3d/SKILL.md` sampai habis, lalu `references/CARA_PAKAI_KODE.md`, dan ikuti aturannya. Cerita: [tulis ceritamu]. Tunggu jawabanku setelah naskah, gambar diam, dan contoh bergerak.
+
+Pasang di Claude Code: `cp -r animasi/skills/video-tinta-3d ~/.claude/skills/`
+
+## Isi skill lama: video-walts-plan
 - `skills/video-walts-plan/SKILL.md`: urutan kerja, batas kamera dan cahaya, kesalahan yang harus dihindari
 - `skills/video-walts-plan/references/`: panduan cerita, gaya lukisan, kamera, gerak, ekspresi, suara, logika
 - `skills/video-walts-plan/kode/`: kode dan gambar lengkap dari satu video contoh
